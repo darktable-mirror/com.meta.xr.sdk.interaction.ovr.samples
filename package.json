@@ -1,7 +1,7 @@
 {
   "name": "com.meta.xr.sdk.interaction.ovr.samples",
   "displayName": "Meta XR Interaction SDK OVR Samples",
-  "version": "54.0.2-preview",
+  "version": "54.0.3-preview",
   "description": "Contains sample scenes, prefabs, and art assets for Interaction SDK, using OVR variants of the player rig.",
   "samples": [
     {
@@ -32,7 +32,7 @@
     "OVR"
   ],
   "dependencies": {
-    "com.meta.xr.sdk.interaction.ovr": "54.0.2-preview",
+    "com.meta.xr.sdk.interaction.ovr": "54.0.3-preview",
     "com.meta.xr.sdk.sharedassets": "54.0.1-preview"
   },
   "unityRelease": "16f1"
