@@ -20,6 +20,7 @@
 
 using Oculus.Interaction.HandGrab;
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Oculus.Interaction.Samples
@@ -73,27 +74,52 @@ namespace Oculus.Interaction.Samples
             return null;
         }
 
+        enum RailState
+        {
+            Hidden = 0,
+            Hover = 1,
+            Selected = 2
+        }
+
+        enum AffordanceState
+        {
+            Hidden = 0,
+            Visible = 1
+        }
+
+        [Header("Interactables")]
         [SerializeField, Tooltip("The grab interactable for the slate itself (as opposed to the surrounding affordances)")]
         private GrabInteractable _grabInteractable;
 
         [SerializeField, Tooltip("The hand grab interactable for the slate itself (as opposed to the surrounding affordances)")]
         private HandGrabInteractable _handGrabInteractable;
 
+        [SerializeField, Optional, Tooltip("The hand grab interactable for the slate itself (as opposed to the surrounding affordances)")]
+        private RayInteractable _rayInteractable;
+
+        [Header("Panel Signals")]
         [SerializeField, Tooltip("The state signaler for the SlateWithManipulators prefab")]
         private PanelWithManipulatorsStateSignaler _stateSignaler;
+
+        [SerializeField, Optional, Tooltip("Holds the panel hover state")]
+        private PanelHoverState _panelHoverState;
 
         [SerializeField, Tooltip("The grabbable associated with the slate itself (i.e., the grabbable with One- and TwoGrabFreeTransformers")]
         private Grabbable _grabbale;
 
+        [Space(10)]
         [SerializeField, Tooltip("The transform of one of the bones of the rail affordance (used in calculating capsule placement)")]
         private Transform _boneTransform;
 
         [SerializeField, Tooltip("The radius of the arcs at the corners of the rail affordance (used in calculating capsule placement)")]
         private float _cornerArcRadius;
 
+        [Space(10)]
         [SerializeField, Tooltip("The animator controlling the overall opacity of the rail affordance " +
             "(note that this is independent of the localized opacities associated with the capsule affordances)")]
         private Animator _railOpacityAnimator;
+        [SerializeField, Tooltip("The transform being controlled by the rail opacity animator")]
+        private Transform _railOpacityTransform;
 
         [Serializable]
         class Affordance
@@ -107,8 +133,8 @@ namespace Oculus.Interaction.Samples
             [SerializeField, Tooltip("The animators (canonically geometry and opacity) whose 'state' variables should be controlled by this affordance")]
             private Animator[] _animators;
 
-            private int _animationState = 0;
-            public int AnimationState
+            private AffordanceState _animationState = AffordanceState.Hidden;
+            public AffordanceState AnimationState
             {
                 get
                 {
@@ -125,7 +151,7 @@ namespace Oculus.Interaction.Samples
 
                     foreach (var animator in _animators)
                     {
-                        animator.SetInteger("state", _animationState);
+                        animator.SetInteger("state", (int)_animationState);
                     }
                 }
             }
@@ -168,147 +194,208 @@ namespace Oculus.Interaction.Samples
 
         private Vector4[] _fadePoints;
 
+        private MaterialPropertyBlock _materialPropertyBlock;
+
+        class FadePoint
+        {
+            public int affordanceIndex;
+            public bool removeFlag;
+            public FadePoint(int index)
+            {
+                affordanceIndex = index;
+                removeFlag = false;
+            }
+        }
+        private Dictionary<int, FadePoint> _points;
+        private HashSet<int> _affordancesInUse;
+        private List<int> _deletePointKeys;
+
         private void Start()
         {
-            _fadePoints = new Vector4[2] { Vector4.zero, Vector4.zero };
+            this.AssertField(_grabInteractable, nameof(_grabInteractable));
+            this.AssertField(_handGrabInteractable, nameof(_handGrabInteractable));
+            this.AssertField(_stateSignaler, nameof(_stateSignaler));
+            this.AssertField(_grabbale, nameof(_grabbale));
+            this.AssertField(_railOpacityAnimator, nameof(_railOpacityAnimator));
 
-            _railOpacityAnimator.SetInteger("state", 1);
+            _materialPropertyBlock = new MaterialPropertyBlock();
+            _fadePoints = new Vector4[4] { Vector4.zero, Vector4.zero, Vector4.zero, Vector4.zero };
+
+            _points = new();
+            _affordancesInUse = new();
+            _deletePointKeys = new();
+
             _grabInteractable.WhenStateChanged += HandleInteractableStateChanged;
             _handGrabInteractable.WhenStateChanged += HandleInteractableStateChanged;
+            if (_rayInteractable != null) _rayInteractable.WhenStateChanged += HandleInteractableStateChanged;
 
+            _railOpacityAnimator.SetInteger("state", (int)RailState.Hidden);
             _stateSignaler.WhenStateChanged += HandleStateChanged;
+            _grabbale.WhenPointerEventRaised += HandlePointerEvent;
         }
 
         private void OnDestroy()
         {
             _grabInteractable.WhenStateChanged -= HandleInteractableStateChanged;
             _handGrabInteractable.WhenStateChanged -= HandleInteractableStateChanged;
-
+            if (_rayInteractable != null) _rayInteractable.WhenStateChanged -= HandleInteractableStateChanged;
             _stateSignaler.WhenStateChanged -= HandleStateChanged;
+            _grabbale.WhenPointerEventRaised -= HandlePointerEvent;
+        }
+
+        private void CreateFadePoint(int eventIdentifier)
+        {
+            var affordanceIndex = -1;
+            for (int i = 0; i < _affordances.Length; i++)
+            {
+                if (!_affordancesInUse.Contains(i))
+                {
+                    affordanceIndex = i;
+                    _affordancesInUse.Add(i);
+                    break;
+                }
+            }
+            if (affordanceIndex >= 0)
+            {
+                _points.Add(eventIdentifier, new FadePoint(affordanceIndex));
+            }
+        }
+
+        private void HandlePointerEvent(PointerEvent evt)
+        {
+            switch (evt.Type)
+            {
+                case PointerEventType.Hover:
+                case PointerEventType.Unselect:
+                case PointerEventType.Move:
+                    var position = _projectToRoundedBoxEdge(evt.Pose.position, _grabbale.Transform, _boneTransform, _cornerArcRadius);
+                    var pointPosition = evt.Pose.position;
+                    if (position.HasValue)
+                    {
+                        pointPosition = position.Value;
+                    }
+
+                    if (!_points.ContainsKey(evt.Identifier))
+                    {
+                        CreateFadePoint(evt.Identifier);
+                    }
+                    else
+                    {
+                        _points[evt.Identifier].removeFlag = false;
+                        _affordances[_points[evt.Identifier].affordanceIndex].LastKnownPositionParentSpace = _grabbale.Transform.InverseTransformPoint(pointPosition);
+                    }
+                    break;
+                case PointerEventType.Unhover:
+                case PointerEventType.Cancel:
+                    if (_points.ContainsKey(evt.Identifier))
+                    {
+                        _points[evt.Identifier].removeFlag = true;
+                    }
+                    break;
+                default:
+                    break;
+            }
+        }
+
+        private void SetRailAnimatorState()
+        {
+            var railState = RailState.Hidden;
+
+            if (_panelHoverState is not null)
+            {
+                if (_panelHoverState.Hovered)
+                {
+                    railState = RailState.Hover;
+                }
+                else
+                {
+                    railState = RailState.Hidden;
+                }
+            }
+            else
+            {
+                railState = RailState.Hover;
+            }
+
+            if (_grabbale.SelectingPoints.Count > 0)
+            {
+                railState = RailState.Selected;
+            }
+
+            var rayInteractableDisabled = _rayInteractable != null ? _rayInteractable.State == InteractableState.Disabled : true;
+            var interactablesDisabled = _grabInteractable.State == InteractableState.Disabled && _handGrabInteractable.State == InteractableState.Disabled && rayInteractableDisabled;
+            if (interactablesDisabled)
+            {
+                railState = RailState.Hidden;
+            }
+
+            _railOpacityAnimator.SetInteger("state", (int)railState);
+        }
+
+        private void UpdateFadePoints()
+        {
+            if (_points.Count > 0)
+            {
+                _deletePointKeys.Clear();
+                foreach (var keyValuePair in _points)
+                {
+                    var fadePoint = keyValuePair.Value;
+                    var affordance = _affordances[fadePoint.affordanceIndex];
+                    affordance.AnimationState = fadePoint.removeFlag ? AffordanceState.Hidden : AffordanceState.Visible;
+
+                    if (fadePoint.removeFlag && affordance.Opacity < 0.05f)
+                    {
+                        _deletePointKeys.Add(keyValuePair.Key);
+                    }
+                }
+                foreach (var key in _deletePointKeys)
+                {
+                    _points.Remove(key, out var point);
+                    _affordancesInUse.Remove(point.affordanceIndex);
+                }
+            }
+        }
+
+        private void UpdateMaterialProperties()
+        {
+            _materialPropertyBlock.SetFloat("_OpacityMultiplier", _railOpacityTransform.localPosition.x);
+            _materialPropertyBlock.SetFloat("_SelectedOpacityParam", _railOpacityTransform.localPosition.y);
+
+            var pointIndex = 0;
+            foreach (var affordance in _affordances)
+            {
+                if (pointIndex >= _fadePoints.Length) break;
+                var position = _grabbale.Transform.TransformPoint(affordance.LastKnownPositionParentSpace);
+                affordance.Geometry.position = position;
+                _fadePoints[pointIndex].x = position.x;
+                _fadePoints[pointIndex].y = position.y;
+                _fadePoints[pointIndex].z = position.z;
+                _fadePoints[pointIndex].w = affordance.Opacity;
+                pointIndex++;
+            }
+
+            _materialPropertyBlock.SetVectorArray("_WorldSpaceFadePoints", _fadePoints);
+            _materialPropertyBlock.SetInteger("_UsedPointCount", pointIndex);
+
+            _railRenderer.SetPropertyBlock(_materialPropertyBlock);
         }
 
         private void Update()
         {
-            // Affordances are correlated with interaction positions in decreasing order of animation state: selections first,
-            // then hovers, then any remaining points are transitioned to idle. To simplify this logic and minimize the degree
-            // to which affordances need to change states, _affordances is sorted by current animation state as a preliminary
-            // step.
-            Array.Sort(_affordances, (Affordance a, Affordance b) => { return b.AnimationState - a.AnimationState; });
-
-            int affordanceIdx = 0;
-
-            // First, we assign each selecting point an affordance to represent it.
-            for (int pointIdx = 0; affordanceIdx < _affordances.Length && pointIdx < _grabbale.SelectingPointsCount; ++pointIdx)
-            {
-                var pt = _projectToRoundedBoxEdge(_grabbale.SelectingPoints[pointIdx].position, _grabbale.transform, _boneTransform, _cornerArcRadius);
-                if (pt.HasValue)
-                {
-                    _affordances[affordanceIdx].Geometry.position = pt.Value;
-                    _affordances[affordanceIdx].AnimationState = 3;
-                    _affordances[affordanceIdx].LastKnownPositionParentSpace = transform.parent.InverseTransformPoint(pt.Value);
-                    ++affordanceIdx;
-                }
-            }
-
-            // Second, we assign each hovering point an affordance to represent it.
-            for (int pointIdx = 0; affordanceIdx < _affordances.Length && pointIdx < _grabbale.PointsCount; ++pointIdx)
-            {
-                // Grabbable does not contractually guarantee the ordering of either Points or SelectingPoints, and
-                // since SelectingPoints also reappear in Points, we have to manually check each point against
-                // SelectingPoints to determine whether it is a selecting point, in which case it has already been
-                // assigned an affordance and should be skipped.
-                bool shouldSkip = false;
-                foreach (var selectingPoint in _grabbale.SelectingPoints)
-                {
-                    if (Vector3.Distance(selectingPoint.position, _grabbale.Points[pointIdx].position) < 0.001f)
-                    {
-                        shouldSkip = true;
-                        break;
-                    }
-                }
-                if (shouldSkip)
-                {
-                    continue;
-                }
-
-                var pt = _projectToRoundedBoxEdge(_grabbale.Points[pointIdx].position, _grabbale.transform, _boneTransform, _cornerArcRadius);
-                if (pt.HasValue)
-                {
-                    _affordances[affordanceIdx].Geometry.position = pt.Value;
-                    _affordances[affordanceIdx].AnimationState = 2;
-                    _affordances[affordanceIdx].LastKnownPositionParentSpace = transform.parent.InverseTransformPoint(pt.Value);
-                    ++affordanceIdx;
-                }
-            }
-
-            // Finally, any remaining affordances which are not assigned to represent an interaction point should
-            // disabled. However, because disabling is visually controlled by an animation, this can take time, so
-            // even these affordances must be positioned, using their LastKnownPositionParentSpace in place of an
-            // interaction point.
-            for (; affordanceIdx < _affordances.Length; ++affordanceIdx)
-            {
-                _affordances[affordanceIdx].AnimationState = 0;
-                var pt = _projectToRoundedBoxEdge(transform.parent.TransformPoint(_affordances[affordanceIdx].LastKnownPositionParentSpace), _grabbale.transform, _boneTransform, _cornerArcRadius);
-                if (pt.HasValue)
-                {
-                    _affordances[affordanceIdx].Geometry.position = pt.Value;
-                }
-            }
-
-            // Calculate the "fade points" for the rail material based on the positions of the affordances. By
-            // design, the rail is suppposed to fade to transparent near each affordance at a rate and range
-            // dictated by the opacity of the affordance; this is controlled by the W axis of the fade point,
-            // set in the following code by a bespoke bit of procedural logic.
-            const float hydrationSpeed = 2f;
-            for (int idx = 0; idx < _affordances.Length; ++idx)
-            {
-                _fadePoints[idx].x = _affordances[idx].Geometry.position.x;
-                _fadePoints[idx].y = _affordances[idx].Geometry.position.y;
-                _fadePoints[idx].z = _affordances[idx].Geometry.position.z;
-                _fadePoints[idx].w = Mathf.Min(1f, hydrationSpeed * _affordances[idx].Opacity);
-            }
-            _railRenderer.material.SetVectorArray("_WorldSpaceFadePoints", _fadePoints);
+            SetRailAnimatorState();
+            UpdateFadePoints();
+            UpdateMaterialProperties();
         }
 
         private void HandleInteractableStateChanged(InteractableStateChangeArgs args)
         {
-            // Specialized logic to deal with fading the rail only on the second selection. Second selections
-            // will not result in state changed events, so detecting second selections requires registering for
-            // an alternative signal.
             if (args.NewState == InteractableState.Select)
             {
                 _stateSignaler.CurrentState = PanelWithManipulatorsStateSignaler.State.Selected;
-
-                _grabInteractable.WhenSelectingInteractorAdded.Action += HandleMultipleSelection;
-                _grabInteractable.WhenSelectingInteractorRemoved.Action += HandleMultipleSelection;
-                _handGrabInteractable.WhenSelectingInteractorAdded.Action += HandleMultipleSelection;
-                _handGrabInteractable.WhenSelectingInteractorRemoved.Action += HandleMultipleSelection;
             }
             else if (args.PreviousState == InteractableState.Select)
             {
                 _stateSignaler.CurrentState = PanelWithManipulatorsStateSignaler.State.Default;
-
-                _grabInteractable.WhenSelectingInteractorAdded.Action -= HandleMultipleSelection;
-                _grabInteractable.WhenSelectingInteractorRemoved.Action -= HandleMultipleSelection;
-                _handGrabInteractable.WhenSelectingInteractorAdded.Action -= HandleMultipleSelection;
-                _handGrabInteractable.WhenSelectingInteractorRemoved.Action -= HandleMultipleSelection;
-            }
-
-            int grabAnimatorState = _grabInteractable.State == InteractableState.Disabled ? 0 : 1;
-            int handGrabAnimatorState = _handGrabInteractable.State == InteractableState.Disabled ? 0 : 1;
-            _railOpacityAnimator.SetInteger("state", Mathf.Max(grabAnimatorState, handGrabAnimatorState));
-        }
-
-        private void HandleMultipleSelection(object obj)
-        {
-            int selectingInteractors = Mathf.Max(_grabInteractable.SelectingInteractors.Count, _handGrabInteractable.SelectingInteractors.Count);
-            if (selectingInteractors > 1)
-            {
-                _railOpacityAnimator.SetInteger("state", 3);
-            }
-            else if (selectingInteractors == 1)
-            {
-                _railOpacityAnimator.SetInteger("state", 1);
             }
         }
 
@@ -316,16 +403,19 @@ namespace Oculus.Interaction.Samples
         {
             if (state != PanelWithManipulatorsStateSignaler.State.Default)
             {
-                if (_grabInteractable.State != InteractableState.Select && _handGrabInteractable.State != InteractableState.Select)
+                var rayInteractableNotSelected = _rayInteractable != null ? _rayInteractable.State != InteractableState.Select : true;
+                if (_grabInteractable.State != InteractableState.Select && _handGrabInteractable.State != InteractableState.Select && rayInteractableNotSelected)
                 {
                     _grabInteractable.enabled = false;
                     _handGrabInteractable.enabled = false;
+                    if (_rayInteractable != null) _rayInteractable.enabled = false;
                 }
             }
             else
             {
                 _grabInteractable.enabled = true;
                 _handGrabInteractable.enabled = true;
+                if (_rayInteractable != null) _rayInteractable.enabled = true;
             }
         }
     }

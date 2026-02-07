@@ -23,15 +23,25 @@ using Random = UnityEngine.Random;
 
 namespace Oculus.Interaction
 {
+    /// <summary>
+    /// Triggers audio clips. Place this component on a GameObject alongside a <cref="AudioSource" /> component.
+    /// In an event wrapper, call AudioTrigger.PlayAudio() to trigger the audio.
+    /// </summary>
     public class AudioTrigger : MonoBehaviour
     {
         [SerializeField]
         private AudioSource _audioSource;
 
+        /// <summary>
+        /// A list of audio clips. The audio clip played will be randomly selected from the list.
+        /// </summary>
         [Tooltip("Audio clip arrays with a value greater than 1 will have randomized playback.")]
         [SerializeField]
         private AudioClip[] _audioClips;
 
+        /// <summary>
+        /// The default playback volume of the audio clip. Volume set here will override the volume set on the attached sound source component.
+        /// </summary>
         [Tooltip("Volume set here will override the volume set on the attached sound source component.")]
         [Range(0f, 1f)]
         [SerializeField]
@@ -48,7 +58,10 @@ namespace Oculus.Interaction
             }
         }
 
-        [Tooltip("Check the 'Use Random Range' bool to and adjust the min and max slider values for randomized volume level playback.")]
+        /// <summary>
+        /// A random range of volumes at which to play the audio clip. Check the 'Use Random Range' bool and adjust the min and max slider values for randomized volume level playback.
+        /// </summary>
+        [Tooltip("Check the 'Use Random Range' bool and adjust the min and max slider values for randomized volume level playback.")]
         [SerializeField]
         private MinMaxPair _volumeRandomization;
         public MinMaxPair VolumeRandomization
@@ -63,6 +76,9 @@ namespace Oculus.Interaction
             }
         }
 
+        /// <summary>
+        /// The default pitch of the audio clip. Pitch set here will override the volume set on the attached sound source component.
+        /// </summary>
         [Tooltip("Pitch set here will override the volume set on the attached sound source component.")]
         [SerializeField]
         [Range(-3f, 3f)]
@@ -80,7 +96,11 @@ namespace Oculus.Interaction
             }
         }
 
-        [Tooltip("Check the 'Use Random Range' bool to and adjust the min and max slider values for randomized volume level playback.")]
+        /// <summary>
+        /// A random range of pitches at which to play the audio clip.
+        /// Check the 'Use Random Range' bool and adjust the min and max slider values for randomized volume level playback.
+        /// </summary>
+        [Tooltip("Check the 'Use Random Range' bool and adjust the min and max slider values for randomized volume level playback.")]
         [SerializeField]
         private MinMaxPair _pitchRandomization;
         public MinMaxPair PitchRandomization
@@ -95,6 +115,9 @@ namespace Oculus.Interaction
             }
         }
 
+        /// <summary>
+        /// True by default. Set to false for sounds to bypass the spatializer plugin. Will override settings on attached audio source.
+        /// </summary>
         [Tooltip("True by default. Set to false for sounds to bypass the spatializer plugin. Will override settings on attached audio source.")]
         [SerializeField]
         [Space(10)]
@@ -111,6 +134,9 @@ namespace Oculus.Interaction
             }
         }
 
+        /// <summary>
+        /// False by default. Set to true to enable looping on this sound. Will override settings on attached audio source.
+        /// </summary>
         [Tooltip("False by default. Set to true to enable looping on this sound. Will override settings on attached audio source.")]
         [SerializeField]
         private bool _loop = false;
@@ -126,7 +152,10 @@ namespace Oculus.Interaction
             }
         }
 
-        [Tooltip("100% by default. Sets likelyhood sample will actually play when called")]
+        /// <summary>
+        /// 100% by default. Sets likelihood sample will actually play when called.
+        /// </summary>
+        [Tooltip("100% by default. Sets likelihood sample will actually play when called.")]
         [SerializeField]
         private float _chanceToPlay = 100;
         public float ChanceToPlay
@@ -141,7 +170,10 @@ namespace Oculus.Interaction
             }
         }
 
-        [Tooltip("If enabled, audio will play automatically when this gameobject is enabled")]
+        /// <summary>
+        /// If enabled, audio will play automatically when this gameobject is enabled.
+        /// </summary>
+        [Tooltip("If enabled, audio will play automatically when this gameobject is enabled.")]
         [SerializeField, Optional]
         private bool _playOnStart = false;
 

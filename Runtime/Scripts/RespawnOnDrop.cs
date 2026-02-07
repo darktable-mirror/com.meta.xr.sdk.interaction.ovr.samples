@@ -25,11 +25,27 @@ namespace Oculus.Interaction.Samples
 {
     public class RespawnOnDrop : MonoBehaviour
     {
+        /// <summary>
+        /// Respawn will happen when the transform moves below this World Y position.
+        /// </summary>
         [SerializeField]
+        [Tooltip("Respawn will happen when the transform moves below this World Y position.")]
         private float _yThresholdForRespawn;
 
+        /// <summary>
+        /// UnityEvent triggered when a respawn occurs.
+        /// </summary>
         [SerializeField]
+        [Tooltip("UnityEvent triggered when a respawn occurs.")]
         private UnityEvent _whenRespawned = new UnityEvent();
+
+        /// <summary>
+        /// If the transform has an associated rigidbody, make it kinematic during this
+        /// number of frames after a respawn, in order to avoid ghost collisions.
+        /// </summary>
+        [SerializeField]
+        [Tooltip("If the transform has an associated rigidbody, make it kinematic during this number of frames after a respawn, in order to avoid ghost collisions.")]
+        private int _sleepFrames = 0;
 
         public UnityEvent WhenRespawned => _whenRespawned;
 
@@ -40,6 +56,7 @@ namespace Oculus.Interaction.Samples
 
         private TwoGrabFreeTransformer[] _freeTransformers;
         private Rigidbody _rigidBody;
+        private int _sleepCountDown;
 
         protected virtual void OnEnable()
         {
@@ -54,23 +71,45 @@ namespace Oculus.Interaction.Samples
         {
             if (transform.position.y < _yThresholdForRespawn)
             {
-                transform.position = _initialPosition;
-                transform.rotation = _initialRotation;
-                transform.localScale = _initialScale;
-
-                if (_rigidBody)
-                {
-                    _rigidBody.velocity = Vector3.zero;
-                    _rigidBody.angularVelocity = Vector3.zero;
-                }
-
-                foreach (var freeTransformer in _freeTransformers)
-                {
-                    freeTransformer.MarkAsBaseScale();
-                }
-
-                _whenRespawned.Invoke();
+                Respawn();
             }
+        }
+
+        protected virtual void FixedUpdate()
+        {
+            if (_sleepCountDown > 0)
+            {
+                if (--_sleepCountDown == 0)
+                {
+                    _rigidBody.isKinematic = false;
+                }
+            }
+        }
+
+        public void Respawn()
+        {
+            transform.position = _initialPosition;
+            transform.rotation = _initialRotation;
+            transform.localScale = _initialScale;
+
+            if (_rigidBody)
+            {
+                _rigidBody.velocity = Vector3.zero;
+                _rigidBody.angularVelocity = Vector3.zero;
+
+                if (!_rigidBody.isKinematic && _sleepFrames > 0)
+                {
+                    _sleepCountDown = _sleepFrames;
+                    _rigidBody.isKinematic = true;
+                }
+            }
+
+            foreach (var freeTransformer in _freeTransformers)
+            {
+                freeTransformer.MarkAsBaseScale();
+            }
+
+            _whenRespawned.Invoke();
         }
     }
 }

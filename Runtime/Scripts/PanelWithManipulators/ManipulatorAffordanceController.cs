@@ -41,33 +41,84 @@ namespace Oculus.Interaction.Samples
         [SerializeField, Tooltip("The hand grab interactable for the slate itself (as opposed to the surrounding affordances)")]
         private HandGrabInteractable _handGrabInteractable;
 
+        [SerializeField, Optional, Tooltip("The ray interactable for the slate itself (as opposed to the surrounding affordances)")]
+        private RayInteractable _rayInteractable;
+
         [SerializeField, Tooltip("The state signaler for the SlateWithManipulators prefab")]
         private PanelWithManipulatorsStateSignaler _stateSignaler;
 
         [SerializeField, Tooltip("The animators (canonically geometry and opacity) whose 'state' variables should be controlled by this affordance")]
         private Animator[] _animators;
 
+        [SerializeField, Optional, Tooltip("Holds the panel hover state")]
+        private PanelHoverState _panelHoverState;
+
         private void Start()
         {
+            this.AssertField(_grabInteractable, nameof(_grabInteractable));
+            this.AssertField(_handGrabInteractable, nameof(_handGrabInteractable));
+            this.AssertField(_stateSignaler, nameof(_stateSignaler));
+
+            var animatorState = GetAnimatorState();
             foreach (var animator in _animators)
             {
-                animator.SetInteger("state", 1);
+                animator.SetInteger("state", animatorState);
             }
 
             _grabInteractable.WhenStateChanged += HandleInteractableStateChanged;
             _handGrabInteractable.WhenStateChanged += HandleInteractableStateChanged;
+            if (_rayInteractable != null) _rayInteractable.WhenStateChanged += HandleInteractableStateChanged;
 
             _stateSignaler.WhenStateChanged += HandleStateChanged;
+
+            if (_panelHoverState != null) _panelHoverState.WhenStateChanged += PanelHoverStateChanged;
         }
 
         private void OnDestroy()
         {
             _grabInteractable.WhenStateChanged -= HandleInteractableStateChanged;
             _handGrabInteractable.WhenStateChanged -= HandleInteractableStateChanged;
+            if (_rayInteractable != null) _rayInteractable.WhenStateChanged -= HandleInteractableStateChanged;
 
             _stateSignaler.WhenStateChanged -= HandleStateChanged;
+
+            if (_panelHoverState != null) _panelHoverState.WhenStateChanged -= PanelHoverStateChanged;
         }
 
+        private int GetAnimatorStateFromInteractable(IInteractableView view)
+        {
+            int animatorState = 0;
+            switch (view.State)
+            {
+                case InteractableState.Normal:
+                    animatorState = 1;
+                    break;
+                case InteractableState.Hover:
+                    animatorState = 2;
+                    break;
+                case InteractableState.Select:
+                    animatorState = 3;
+                    break;
+            }
+            return animatorState;
+        }
+        private int GetAnimatorState()
+        {
+            int animatorState = 0;
+
+            if (_panelHoverState is not null)
+            {
+                if (!_panelHoverState.Hovered)
+                {
+                    return animatorState;
+                }
+            }
+
+            var rayInteractableAnimatorState = _rayInteractable != null ? GetAnimatorStateFromInteractable(_rayInteractable) : 0;
+            animatorState = Mathf.Max(GetAnimatorStateFromInteractable(_grabInteractable), GetAnimatorStateFromInteractable(_handGrabInteractable), rayInteractableAnimatorState);
+
+            return animatorState;
+        }
         private void HandleInteractableStateChanged(InteractableStateChangeArgs args)
         {
             if (args.NewState == InteractableState.Select)
@@ -79,54 +130,39 @@ namespace Oculus.Interaction.Samples
                 _stateSignaler.CurrentState = PanelWithManipulatorsStateSignaler.State.Default;
             }
 
-            int grabAnimatorState = 0;
-            switch (_grabInteractable.State)
-            {
-                case InteractableState.Normal:
-                    grabAnimatorState = 1;
-                    break;
-                case InteractableState.Hover:
-                    grabAnimatorState = 2;
-                    break;
-                case InteractableState.Select:
-                    grabAnimatorState = 3;
-                    break;
-            }
-
-            int handGrabAnimatorState = 0;
-            switch (_handGrabInteractable.State)
-            {
-                case InteractableState.Normal:
-                    handGrabAnimatorState = 1;
-                    break;
-                case InteractableState.Hover:
-                    handGrabAnimatorState = 2;
-                    break;
-                case InteractableState.Select:
-                    handGrabAnimatorState = 3;
-                    break;
-            }
+            var animatorState = GetAnimatorState();
 
             foreach (var animator in _animators)
             {
-                animator.SetInteger("state", Mathf.Max(grabAnimatorState, handGrabAnimatorState));
+                animator.SetInteger("state", animatorState);
             }
         }
+        private void PanelHoverStateChanged(bool newState)
+        {
+            var animatorState = GetAnimatorState();
 
+            foreach (var animator in _animators)
+            {
+                animator.SetInteger("state", animatorState);
+            }
+        }
         private void HandleStateChanged(PanelWithManipulatorsStateSignaler.State state)
         {
             if (state != PanelWithManipulatorsStateSignaler.State.Default)
             {
-                if (_grabInteractable.State != InteractableState.Select && _handGrabInteractable.State != InteractableState.Select)
+                var rayInteractableNotSelected = _rayInteractable != null ? _rayInteractable.State != InteractableState.Select : true;
+                if (_grabInteractable.State != InteractableState.Select && _handGrabInteractable.State != InteractableState.Select && rayInteractableNotSelected)
                 {
                     _grabInteractable.enabled = false;
                     _handGrabInteractable.enabled = false;
+                    if (_rayInteractable != null) _rayInteractable.enabled = false;
                 }
             }
             else
             {
                 _grabInteractable.enabled = true;
                 _handGrabInteractable.enabled = true;
+                if (_rayInteractable != null) _rayInteractable.enabled = true;
             }
         }
     }
