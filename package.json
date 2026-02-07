@@ -1,7 +1,7 @@
 {
   "name": "com.meta.xr.sdk.interaction.ovr.samples",
   "displayName": "Meta XR Interaction SDK OVR Samples",
-  "version": "56.0.0-preview",
+  "version": "57.0.0-preview",
   "description": "Contains sample scenes, prefabs, and art assets for Interaction SDK, using OVR variants of the player rig.",
   "samples": [
     {
@@ -17,7 +17,8 @@
       "path": "Samples~/Tools"
     }
   ],
-  "unity": "2020.3",
+  "unity": "2021.3",
+  "unityRelease": "26f1",
   "author": {
     "name": "Meta Platforms, Inc.",
     "url": "https://developer.oculus.com/"
@@ -26,18 +27,17 @@
   "changelogUrl": "https://developer.oculus.com/downloads/package/unity-integration/",
   "licensesUrl": "https://developer.oculus.com/licenses/oculussdk",
   "keywords": [
-    "Meta",
-    "Oculus",
     "Quest",
     "XR",
-    "SDK",
+    "Meta",
     "Interaction",
     "OVR",
-    "Samples"
+    "Oculus",
+    "Samples",
+    "SDK"
   ],
   "dependencies": {
-    "com.meta.xr.sdk.interaction.ovr": "56.0.0-preview",
-    "com.meta.xr.sdk.sharedassets": "56.0.0-preview"
-  },
-  "unityRelease": "16f1"
+    "com.meta.xr.sdk.interaction.ovr": "57.0.0-preview",
+    "com.meta.xr.sdk.sharedassets": "57.0.0-preview"
+  }
 }
