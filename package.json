@@ -1,25 +1,9 @@
 {
   "name": "com.meta.xr.sdk.interaction.ovr.samples",
-  "displayName": "Meta XR Interaction SDK OVR Samples",
-  "version": "65.0.0",
+  "displayName": "(Deprecated) Meta XR Interaction SDK OVR Samples",
+  "version": "66.0.0",
   "description": "Contains sample scenes, prefabs, and art assets for Interaction SDK, using OVR variants of the player rig.",
-  "samples": [
-    {
-      "displayName": "Example Scenes",
-      "description": "Scenes that demonstrate multiple variations of an interaction model",
-      "path": "Samples~/Examples"
-    },
-    {
-      "displayName": "Feature Scenes",
-      "description": "Scenes that demonstrate a single feature in isolation",
-      "path": "Samples~/Features"
-    },
-    {
-      "displayName": "Tools",
-      "description": "Scenes that demonstrate editor tooling",
-      "path": "Samples~/Tools"
-    }
-  ],
+  "samples": [],
   "unity": "2021.3",
   "unityRelease": "26f1",
   "author": {
@@ -31,17 +15,17 @@
   "licensesUrl": "https://developer.oculus.com/licenses/oculussdk",
   "licenseMessage": "By adding or using this package you agree to the terms and conditions of the Meta Platforms Technologies SDK License Agreement: https://developer.oculus.com/licenses/oculussdk",
   "keywords": [
-    "SDK",
-    "Samples",
-    "XR",
-    "Quest",
-    "Interaction",
     "OVR",
+    "SDK",
     "Meta",
-    "Oculus"
+    "Interaction",
+    "Quest",
+    "Samples",
+    "Oculus",
+    "XR"
   ],
   "dependencies": {
-    "com.meta.xr.sdk.interaction.ovr": "65.0.0",
-    "com.meta.xr.sdk.sharedassets": "65.0.0"
+    "com.meta.xr.sdk.interaction.ovr": "66.0.0",
+    "com.meta.xr.sdk.sharedassets": "66.0.0"
   }
 }
