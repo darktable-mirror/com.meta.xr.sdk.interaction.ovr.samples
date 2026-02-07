@@ -157,7 +157,7 @@ MonoBehaviour:
     LocalPose:
       position: {x: 0.18992417, y: 0.0025008435, z: 0.0018990149}
       rotation: {x: 0.04468286, y: 0.048524972, z: 0.017903883, w: 0.9976614}
-  - JointId: 18
+  - JointId: 19
     ParentId: 11
     PoseFromRoot:
       position: {x: -0.21516177, y: 1.0931864, z: 0.34155336}
@@ -165,8 +165,8 @@ MonoBehaviour:
     LocalPose:
       position: {x: -0.20986131, y: 0.010046803, z: 0.007883123}
       rotation: {x: 0.79787, y: -0.46414885, z: 0.11319601, w: 0.36763567}
-  - JointId: 19
-    ParentId: 18
+  - JointId: 18
+    ParentId: 19
     PoseFromRoot:
       position: {x: -0.20599902, y: 1.1413802, z: 0.34242916}
       rotation: {x: 0.3847248, y: -0.45456418, z: -0.6119293, w: 0.5204813}
@@ -174,7 +174,7 @@ MonoBehaviour:
       position: {x: -0.049039613, y: 0.0013039137, z: -0.00088489434}
       rotation: {x: 0, y: 0, z: 0, w: 1}
   - JointId: 20
-    ParentId: 18
+    ParentId: 19
     PoseFromRoot:
       position: {x: -0.17516886, y: 1.1210333, z: 0.3451073}
       rotation: {x: 0.28381205, y: -0.9000312, z: -0.2854132, w: 0.16713414}
@@ -206,7 +206,7 @@ MonoBehaviour:
       position: {x: -0.016539814, y: 0.0047471356, z: 0.0020240787}
       rotation: {x: 0, y: 0, z: 0, w: 0.99999994}
   - JointId: 24
-    ParentId: 18
+    ParentId: 19
     PoseFromRoot:
       position: {x: -0.18698196, y: 1.1257167, z: 0.3433159}
       rotation: {x: 0.3847248, y: -0.45456418, z: -0.6119293, w: 0.5204813}
@@ -246,7 +246,7 @@ MonoBehaviour:
       position: {x: -0.012439926, y: 0.00031748647, z: -0.00064835313}
       rotation: {x: 0, y: 0, z: 0, w: 1.0000001}
   - JointId: 29
-    ParentId: 18
+    ParentId: 19
     PoseFromRoot:
       position: {x: -0.20207673, y: 1.1577716, z: 0.35133865}
       rotation: {x: 0.3847248, y: -0.45456418, z: -0.6119293, w: 0.5204813}
@@ -286,7 +286,7 @@ MonoBehaviour:
       position: {x: -0.01406491, y: 0.0013036, z: -0.000021470489}
       rotation: {x: 0, y: 0, z: 0, w: 1}
   - JointId: 34
-    ParentId: 18
+    ParentId: 19
     PoseFromRoot:
       position: {x: -0.22212009, y: 1.1304928, z: 0.35184178}
       rotation: {x: 0.3847248, y: -0.45456418, z: -0.6119293, w: 0.5204813}
@@ -326,7 +326,7 @@ MonoBehaviour:
       position: {x: -0.013550324, y: -0.0011774814, z: 0.0007942612}
       rotation: {x: 0, y: 0, z: 0, w: 0.9999999}
   - JointId: 39
-    ParentId: 18
+    ParentId: 19
     PoseFromRoot:
       position: {x: -0.2289846, y: 1.130905, z: 0.35757005}
       rotation: {x: 0.35887513, y: -0.23325485, z: -0.6420218, w: 0.6360887}
@@ -365,7 +365,7 @@ MonoBehaviour:
     LocalPose:
       position: {x: -0.010337008, y: -0.0007437046, z: 0.0010215825}
       rotation: {x: 0, y: 0, z: 0, w: 1}
-  - JointId: 44
+  - JointId: 45
     ParentId: 16
     PoseFromRoot:
       position: {x: 0.37494144, y: 1.1119322, z: 0.07951514}
@@ -373,8 +373,8 @@ MonoBehaviour:
     LocalPose:
       position: {x: 0.2100808, y: -0.010980522, z: -0.0060145236}
       rotation: {x: -0.80064774, y: 0.40657964, z: -0.10823222, w: -0.42654657}
-  - JointId: 45
-    ParentId: 44
+  - JointId: 44
+    ParentId: 45
     PoseFromRoot:
       position: {x: 0.3715425, y: 1.1605074, z: 0.08553703}
       rotation: {x: -0.36477917, y: -0.4430637, z: 0.578382, w: 0.5797456}
@@ -382,7 +382,7 @@ MonoBehaviour:
       position: {x: 0.049039684, y: -0.0013039195, z: 0.0008848921}
       rotation: {x: 0, y: 0, z: 0, w: 1}
   - JointId: 46
-    ParentId: 44
+    ParentId: 45
     PoseFromRoot:
       position: {x: 0.35046193, y: 1.1437507, z: 0.109584264}
       rotation: {x: 0.2688956, y: -0.16855091, z: 0.8457629, w: 0.42891827}
@@ -414,7 +414,7 @@ MonoBehaviour:
       position: {x: 0.017081218, y: -0.0020370395, z: -0.0020694197}
       rotation: {x: 0, y: 0, z: 0, w: 1}
   - JointId: 50
-    ParentId: 44
+    ParentId: 45
     PoseFromRoot:
       position: {x: 0.35748965, y: 1.1468785, z: 0.0994083}
       rotation: {x: -0.36477917, y: -0.4430637, z: 0.578382, w: 0.5797456}
@@ -454,7 +454,7 @@ MonoBehaviour:
       position: {x: 0.01243707, y: -0.0004143603, z: 0.00064827234}
       rotation: {x: 0, y: 0, z: 0, w: 0.9999999}
   - JointId: 55
-    ParentId: 44
+    ParentId: 45
     PoseFromRoot:
       position: {x: 0.37433568, y: 1.177515, z: 0.09664686}
       rotation: {x: -0.36477917, y: -0.4430637, z: 0.578382, w: 0.5797456}
@@ -494,7 +494,7 @@ MonoBehaviour:
       position: {x: 0.014067408, y: -0.0012754479, z: 0.00002123996}
       rotation: {x: 0, y: 0, z: 0, w: 0.99999994}
   - JointId: 60
-    ParentId: 44
+    ParentId: 45
     PoseFromRoot:
       position: {x: 0.3892705, y: 1.1483505, z: 0.08331181}
       rotation: {x: -0.36477917, y: -0.4430637, z: 0.578382, w: 0.5797456}
@@ -534,7 +534,7 @@ MonoBehaviour:
       position: {x: 0.013568984, y: 0.0009381191, z: -0.00079573743}
       rotation: {x: 0, y: 0, z: 0, w: 1}
   - JointId: 65
-    ParentId: 44
+    ParentId: 45
     PoseFromRoot:
       position: {x: 0.39820936, y: 1.1481441, z: 0.08370946}
       rotation: {x: -0.54620826, y: -0.47396657, z: 0.4063574, w: 0.5584675}
@@ -573,3 +573,4 @@ MonoBehaviour:
     LocalPose:
       position: {x: 0.010359457, y: 0.00029466912, z: -0.001022635}
       rotation: {x: 0, y: 0, z: 0, w: 0.9999999}
+  _serializedVersion: 1
