@@ -26,7 +26,7 @@ namespace Oculus.Interaction.Samples
     public class SlingshotPellet : MonoBehaviour
     {
         [SerializeField]
-        private PhysicsGrabbable _physicsGrabbable;
+        private Rigidbody _rigidbody;
         [SerializeField]
         private Grabbable grabbable;
 
@@ -38,6 +38,9 @@ namespace Oculus.Interaction.Samples
         public HandGrabInteractor HandGrabber => _lastHandGrabInteractor;
 
         private UniqueIdentifier Identifier = UniqueIdentifier.Generate();
+
+        private bool _hasPendingForce;
+        private Vector3 _linearVelocity;
 
         private void OnEnable()
         {
@@ -68,7 +71,6 @@ namespace Oculus.Interaction.Samples
             grabbable.ProcessPointerEvent(new PointerEvent(Identifier.ID, PointerEventType.Move, selfPose));
         }
 
-
         public void Move(Transform transform)
         {
             grabbable.ProcessPointerEvent(new PointerEvent(Identifier.ID, PointerEventType.Move, transform.GetPose()));
@@ -78,7 +80,18 @@ namespace Oculus.Interaction.Samples
         {
             grabbable.ProcessPointerEvent(new PointerEvent(Identifier.ID, PointerEventType.Cancel, this.transform.GetPose()));
 
-            _physicsGrabbable.ApplyVelocities(force, Vector3.zero);
+            _linearVelocity = force;
+            _hasPendingForce = true;
+        }
+
+        private void FixedUpdate()
+        {
+            if (_hasPendingForce)
+            {
+                _hasPendingForce = false;
+                _rigidbody.AddForce(_linearVelocity, ForceMode.VelocityChange);
+                _rigidbody.AddTorque(Vector3.zero, ForceMode.VelocityChange);
+            }
         }
 
     }

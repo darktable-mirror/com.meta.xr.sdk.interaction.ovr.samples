@@ -1,7 +1,7 @@
 {
   "name": "com.meta.xr.sdk.interaction.ovr.samples",
   "displayName": "Meta XR Interaction SDK OVR Samples",
-  "version": "64.0.0",
+  "version": "65.0.0",
   "description": "Contains sample scenes, prefabs, and art assets for Interaction SDK, using OVR variants of the player rig.",
   "samples": [
     {
@@ -32,16 +32,16 @@
   "licenseMessage": "By adding or using this package you agree to the terms and conditions of the Meta Platforms Technologies SDK License Agreement: https://developer.oculus.com/licenses/oculussdk",
   "keywords": [
     "SDK",
-    "OVR",
-    "Meta",
-    "Quest",
     "Samples",
     "XR",
+    "Quest",
     "Interaction",
+    "OVR",
+    "Meta",
     "Oculus"
   ],
   "dependencies": {
-    "com.meta.xr.sdk.interaction.ovr": "64.0.0",
-    "com.meta.xr.sdk.sharedassets": "64.0.0"
+    "com.meta.xr.sdk.interaction.ovr": "65.0.0",
+    "com.meta.xr.sdk.sharedassets": "65.0.0"
   }
 }

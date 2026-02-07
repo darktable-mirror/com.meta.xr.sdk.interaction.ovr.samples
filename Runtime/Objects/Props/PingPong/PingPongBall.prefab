@@ -179,7 +179,6 @@ GameObject:
   - component: {fileID: 5058694689523111690}
   - component: {fileID: 5058694689523111693}
   - component: {fileID: 5058694689523111692}
-  - component: {fileID: 5058694689523111695}
   - component: {fileID: 4779881054689550583}
   - component: {fileID: 5145015199458577340}
   - component: {fileID: 9121621071314520240}
@@ -244,21 +243,9 @@ MonoBehaviour:
   _twoGrabTransformer: {fileID: 0}
   _targetTransform: {fileID: 0}
   _maxGrabPoints: -1
---- !u!114 &5058694689523111695
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5058694689523111694}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1bedaac29a943f844a7074b53c8bdf9f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _grabbable: {fileID: 5058694689523111692}
   _rigidbody: {fileID: 5058694689523111693}
-  _scaleMassWithSize: 0
+  _kinematicWhileSelected: 1
+  _throwWhenUnselected: 1
 --- !u!114 &4779881054689550583
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -300,7 +287,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a6bf7f3d60b1a1e42b0994844b4f927d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _physicsGrabbable: {fileID: 5058694689523111695}
+  _rigidbody: {fileID: 5058694689523111693}
   grabbable: {fileID: 5058694689523111692}
   _handGrabInteractables:
   - {fileID: 4158446642074262646}
@@ -707,7 +694,7 @@ MonoBehaviour:
   _data: {fileID: 0}
   _pointableElement: {fileID: 5058694689523111692}
   _rigidbody: {fileID: 5058694689523111693}
-  _physicsGrabbable: {fileID: 5058694689523111695}
+  _physicsGrabbable: {fileID: 0}
   _resetGrabOnGrabsUpdated: 1
   _scoringModifier:
     _positionRotationWeight: 0.8
@@ -1231,7 +1218,7 @@ PrefabInstance:
         type: 3}
       propertyPath: _physicsGrabbable
       value: 
-      objectReference: {fileID: 5058694689523111695}
+      objectReference: {fileID: 0}
     - target: {fileID: 9187867933911550432, guid: a7a283c538f526040acd7c29703dad02,
         type: 3}
       propertyPath: _pointableElement
