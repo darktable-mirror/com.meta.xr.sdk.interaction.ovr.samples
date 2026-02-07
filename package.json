@@ -1,7 +1,7 @@
 {
   "name": "com.meta.xr.sdk.interaction.ovr.samples",
   "displayName": "(Deprecated) Meta XR Interaction SDK OVR Samples",
-  "version": "69.0.0",
+  "version": "69.0.1",
   "description": "Contains sample scenes, prefabs, and art assets for Interaction SDK, using OVR variants of the player rig.",
   "samples": [],
   "unity": "2021.3",
@@ -23,7 +23,7 @@
     "Oculus"
   ],
   "dependencies": {
-    "com.meta.xr.sdk.interaction.ovr": "69.0.0"
+    "com.meta.xr.sdk.interaction.ovr": "69.0.2"
   },
   "documentationUrl": "https://developer.oculus.com/documentation/unity/unity-isdk-interaction-sdk-overview/",
   "changelogUrl": "https://developer.oculus.com/downloads/package/meta-xr-interaction-sdk-ovr-samples/"
